@@ -84,9 +84,9 @@ services:
         max-file: "6"
     # Optional, only for debugging purposes
     volumes:
-      - api_server_logs:/var/log/onyx
+      - /LLM/data/onyx/logs/api_server_logs:/var/log/onyx
       # EC2: Update this path to a directory on your EC2 instance, or remove if not needed
-      # - /path/to/onyx_files:/app/local_files:rw
+      - /LLM/data/data:/app/local_files:ro
 
   background:
     image: ${ONYX_BACKEND_IMAGE:-onyxdotapp/onyx-backend:${IMAGE_TAG:-latest}}
@@ -126,8 +126,9 @@ services:
       - "host.docker.internal:host-gateway"
     # Optional, only for debugging purposes
     volumes:
-      - background_logs:/var/log/onyx
+      - /LLM/data/onyx/logs/background_logs:/var/log/onyx
       # - /home/cdot/Downloads/onyx_files:/app/local_files:rw
+      - /LLM/data/data:/app/local_files:ro
     logging:
       driver: json-file
       options:
@@ -200,9 +201,9 @@ services:
     restart: unless-stopped
     volumes:
       # Not necessary, this is just to reduce download time during startup
-      - model_cache_huggingface:/app/.cache/huggingface/
+      - /LLM/data/onyx/model_cache_huggingface:/app/.cache/huggingface/
       # Optional, only for debugging purposes
-      - inference_model_server_logs:/var/log/onyx
+      - /LLM/data/onyx/logs/inference_model_server_logs:/var/log/onyx
     logging:
       driver: json-file
       options:
@@ -238,9 +239,9 @@ services:
       - INDEXING_ONLY=True
     volumes:
       # Not necessary, this is just to reduce download time during startup
-      - indexing_huggingface_model_cache:/app/.cache/huggingface/
+      - /LLM/data/onyx/indexing_huggingface_model_cache:/app/.cache/huggingface/
       # Optional, only for debugging purposes
-      - indexing_model_server_logs:/var/log/onyx
+      - /LLM/data/onyx/logs/indexing_model_server_logs:/var/log/onyx
     logging:
       driver: json-file
       options:
@@ -265,7 +266,7 @@ services:
     # ports:
     #   - "5432:5432"
     volumes:
-      - db_volume:/var/lib/postgresql/data
+      - /LLM/data/onyx/db_volume:/var/lib/postgresql/data
 
   # This container name cannot have an underscore in it due to Vespa expectations of the URL
   index:
@@ -286,7 +287,7 @@ services:
     #   - "19071:19071"
     #   - "8081:8081"
     volumes:
-      - vespa_volume:/opt/vespa/var
+      - /LLM/data/onyx/vespa_volume:/opt/vespa/var
     logging:
       driver: json-file
       options:
@@ -315,7 +316,7 @@ services:
       - NGINX_PROXY_READ_TIMEOUT=${NGINX_PROXY_READ_TIMEOUT:-300}
     ports:
       # - "8080:80"
-      - "${HOST_PORT:-3000}:80" # allow for localhost:3000 usage, since that is the norm
+      - "${HOST_PORT:-3011}:80" # allow for localhost:3000 usage, since that is the norm
     volumes:
       - ../data/nginx:/etc/nginx/conf.d
     # PRODUCTION: Add SSL certificate volumes for HTTPS support:
@@ -372,7 +373,7 @@ services:
       # Note: we've seen the default bucket creation logic not work in some cases
       MINIO_DEFAULT_BUCKETS: ${S3_FILE_STORE_BUCKET_NAME:-onyx-file-store-bucket}
     volumes:
-      - minio_data:/data
+      - /LLM/data/onyx/minio_data:/data
     command: server /data --console-address ":9001"
     healthcheck:
       test: ["CMD", "curl", "-f", "http://localhost:9000/minio/health/live"]
