@@ -23,7 +23,8 @@
             <resource-limits>
                 <!-- Default is 75% but this can be increased for Dockerized deployments -->
                 <!-- https://docs.vespa.ai/en/operations/feed-block.html -->
-                <disk>0.85</disk>
+                <!-- TEMPORARILY INCREASED to 0.95 due to disk space issues - should be reduced back to 0.85 after freeing up space -->
+                <disk>0.98</disk>
             </resource-limits>
         </tuning>
         <engine>    

@@ -283,9 +283,9 @@ services:
     # DEV: To expose ports, either:
     # 1. Use docker-compose.dev.yml: docker compose -f docker-compose.yml -f docker-compose.dev.yml up -d
     # 2. Uncomment the ports below
-    # ports:
-    #   - "19071:19071"
-    #   - "8081:8081"
+    ports:
+      - "19071:19071"
+      - "8081:8081"
     volumes:
       - /LLM/data/onyx/vespa_volume:/opt/vespa/var
     logging:
